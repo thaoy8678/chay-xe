@@ -1,0 +1,99 @@
+{
+ "at": "2026-12-30T14:42",
+ "flights": [
+  "08:50",
+  "09:00",
+  "11:10",
+  "14:10",
+  "14:15",
+  "14:50",
+  "19:20",
+  "19:50"
+ ],
+ "events": [
+  {
+   "closed": "Từ 18h, chưa ghi giờ hết cấm: vòng xoay UBND TP và Ngô Gia Tự; các ngã rẽ trên Phan Đình Phùng với Ngô Hữu Hạnh, Trần Quốc Toản, Thủ Khoa Huân, Ngô Quyền, Tân Trào, Nguyễn Thái Học - Võ Văn Tần, Phan Bội Châu, Phan Chu Trinh, Nguyễn An Ninh - Châu Văn Liêm; ngã ba Nguyễn An Ninh - Hai Bà Trưng; ngã ba Nguyễn Trãi - cầu Ninh Kiều.",
+   "end": "2026-12-30T22:00",
+   "hotFrom": "2026-12-30T21:30",
+   "hotTo": "2026-12-30T23:30",
+   "place": "Cầu đi bộ, bến Ninh Kiều",
+   "spot": "nk",
+   "start": "2026-12-30T19:00",
+   "status": "ok",
+   "tip": "Chở khách tới trước 18h. Từ 21h15 đứng ngoài khu cấm, phía đường 30/4 hoặc Trần Hưng Đạo. Nhạc nước, drone khoảng 21h, xong là khách ra.",
+   "title": "Khai mạc Lễ hội Văn hóa Sông nước",
+   "url": "https://dantri.com.vn/thoi-su/can-tho-cam-nhieu-tuyen-duong-bo-tri-diem-giu-xe-dip-le-hoi-song-nuoc-20261230125727329.htm",
+   "id": "2026-12-30-khai-mac-le-hoi-song-nuoc"
+  },
+  {
+   "closed": "Từ 19h ngày 31/12, chưa ghi giờ hết cấm. Ô tô: cấm các hướng vào cầu Ninh Kiều, Trần Văn Khéo, Nguyễn Bỉnh Khiêm, Trần Quang Khải, Trần Phú. Xe máy: cấm Trần Phú vào Lê Lợi; ngã tư Trần Văn Khéo - Lê Lợi hướng ra công viên Sông Hậu; đường Sông Hậu vào điểm tổ chức (Nhà hàng Lúa Nếp) và hướng vào Lê Lợi trước Mường Thanh.",
+   "end": "2027-01-01T00:15",
+   "hotFrom": "2027-01-01T00:10",
+   "hotTo": "2027-01-01T01:30",
+   "place": "Công viên Sông Hậu, phường Cái Khế",
+   "spot": "sh",
+   "start": "2026-12-31T20:00",
+   "status": "ok",
+   "tip": "Chở khách tới trước 19h, sau đó ô tô không vào được. Pháo hoa lúc 0h, xong là khách ra cùng lúc. Đứng phía Vincom Hùng Vương, ngoài khu cấm.",
+   "title": "Countdown và pháo hoa đón 2027",
+   "url": "https://dantri.com.vn/thoi-su/can-tho-cam-nhieu-tuyen-duong-bo-tri-diem-giu-xe-dip-le-hoi-song-nuoc-20261230125727329.htm",
+   "id": "2026-12-31-countdown-2027"
+  },
+  {
+   "closed": "Chưa thấy thông báo.",
+   "end": "",
+   "hotFrom": "",
+   "hotTo": "",
+   "place": "Cổng trụ sở UBND thành phố, 2 Hòa Bình",
+   "spot": "ub",
+   "start": "2026-12-31T06:30",
+   "status": "ok",
+   "tip": "Khoảng 1.000 người đi bộ, tập trung lúc 6h30. Chở khách tới trước giờ đó, coi chừng kẹt quanh Hòa Bình.",
+   "title": "Diễu hành áo bà ba",
+   "url": "https://baochinhphu.vn/can-tho-don-nam-moi-2027-voi-le-hoi-song-nuoc-va-phao-hoa-tam-cao-102261224175359695.htm",
+   "id": "2026-12-31-dieu-hanh-ao-ba-ba"
+  },
+  {
+   "closed": "18h30 đến 20h30: Ngô Gia Tự (Nguyễn Đình Chiểu đến Bà Triệu), Hòa Bình (Ngô Gia Tự đến Ngô Hữu Hạnh), Nguyễn Trãi (từ Ngô Gia Tự đến đèn tín hiệu).",
+   "end": "2027-01-01T20:30",
+   "hotFrom": "2027-01-01T20:15",
+   "hotTo": "2027-01-01T21:30",
+   "place": "Trụ sở UBND thành phố, 2 Hòa Bình",
+   "spot": "ub",
+   "start": "2027-01-01T19:00",
+   "status": "ok",
+   "tip": "Trước 18h30 chở khách tới. Khi còn cấm thì đón ở đường 30/4 hoặc phía Ngô Hữu Hạnh.",
+   "title": "Trình diễn 3D Mapping, đêm 1",
+   "url": "https://voh.com.vn/giao-thong/can-tho-cam-xe-3-tuyen-duong-trung-tam-tu-18h30-ngay-112027-688850.html",
+   "id": "2027-01-01-3d-mapping-ubnd"
+  },
+  {
+   "closed": "18h30 đến 20h30: Ngô Gia Tự (Nguyễn Đình Chiểu đến Bà Triệu), Hòa Bình (Ngô Gia Tự đến Ngô Hữu Hạnh), Nguyễn Trãi (từ Ngô Gia Tự đến đèn tín hiệu).",
+   "end": "2027-01-02T20:30",
+   "hotFrom": "2027-01-02T20:15",
+   "hotTo": "2027-01-02T21:30",
+   "place": "Trụ sở UBND thành phố, 2 Hòa Bình",
+   "spot": "ub",
+   "start": "2027-01-02T19:00",
+   "status": "ok",
+   "tip": "Trước 18h30 chở khách tới. Khi còn cấm thì đón ở đường 30/4 hoặc phía Ngô Hữu Hạnh.",
+   "title": "Trình diễn 3D Mapping, đêm 2",
+   "url": "https://voh.com.vn/giao-thong/can-tho-cam-xe-3-tuyen-duong-trung-tam-tu-18h30-ngay-112027-688850.html",
+   "id": "2027-01-02-3d-mapping-ubnd"
+  },
+  {
+   "closed": "",
+   "end": "2027-02-06T00:15",
+   "hotFrom": "2027-02-06T00:10",
+   "hotTo": "2027-02-06T01:30",
+   "place": "Công viên Sông Hậu, phường Cái Khế",
+   "spot": "sh",
+   "start": "2027-02-05T21:15",
+   "status": "ok",
+   "tip": "Đây là lịch dự kiến, coi lại gần Tết. Trước 20h chở khách tới, sau pháo hoa đón khách về.",
+   "title": "Countdown giao thừa Tết Đinh Mùi",
+   "url": "https://baocantho.com.vn/tp-can-tho-to-chuc-nhieu-hoat-dong-mung-dang-quang-vinh-mung-xuan-dinh-mui-2027--a222603.html",
+   "id": "2027-02-05-giao-thua-dinh-mui"
+  }
+ ]
+}

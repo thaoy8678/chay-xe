@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Chạy xe Cần Thơ</title>
+<meta name="description" content="App cho tài xế xe dịch vụ ở Cần Thơ: khu nào dễ có khách, tính cuốc, sổ tiền, lễ hội.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chạy xe">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#0a56a8">
+<style>
+@font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(font-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(font-viet.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0306,U+0308-0309,U+031B,U+0323,U+1EA0-1EF9,U+20AB}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1118);--ink:light-dark(#10202f,#eef3f8);--dim:light-dark(#526374,#9fb0c0);--line:light-dark(#d5dde5,#26323e);--soft:light-dark(#edf3f9,#131d28);--sign:light-dark(#0a56a8,#0a478c);--bar:light-dark(#0a56a8,#5ea6f2);--yel:light-dark(#ffd52e,#453800);--yelink:light-dark(#241c00,#ffe88a);--red:light-dark(#c8201a,#ff8078);--ok:light-dark(#0b7a43,#5fd69a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3,p{margin:0}h2{font-size:21px;line-height:1.2;font-weight:800;margin:30px 0 10px}h3{font-size:17px;line-height:1.3;font-weight:800}
+.w{max-width:620px;margin:0 auto;padding:0 16px}
+.dim{color:var(--dim);font-size:14px}.red{color:var(--red)}
+button,select,input{font:inherit;color:inherit;min-height:46px;border-radius:9px}
+button{cursor:pointer;border:0;font-weight:800;padding:8px 16px;background:var(--soft)}
+button.go,a.go{background:var(--sign);color:#fff}
+a.btn:not(.go){background:var(--soft);color:inherit}a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;border-radius:9px;padding:8px 16px;font-weight:800;text-decoration:none}
+input,select{width:100%;border:1.5px solid var(--line);background:var(--bg);padding:8px 12px}
+label{display:block;font-size:14px;font-weight:600}label>input,label>select{margin-top:4px;font-size:16px;font-weight:400}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 auto}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border:1.5px solid var(--sign);border-radius:10px;overflow:hidden;margin:0 0 14px;padding:0}
+.seg label{position:relative;text-align:center;font-size:16px;font-weight:800;padding:11px 6px}.seg input{position:absolute;inset:0;opacity:0;margin:0;min-height:0;height:100%}
+.seg label:has(:checked){background:var(--sign);color:#fff}.seg label:has(:focus-visible){outline:3px solid var(--yel);outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>#cai{background:var(--yel);color:var(--yelink);padding:14px 0}#cai p+p{margin-top:6px}#cai svg{width:20px;height:22px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:2}</style>
+<div id="cai" hidden><div class="w"><p><b>Cài vào máy trước khi ghi sổ:</b> trong Safari bấm nút Chia sẻ <svg viewBox="0 0 20 22" aria-hidden="true"><path d="M10 14V2M6 5.500 10 1.500l4 4M5 9H3v11h14V9h-2"/></svg>, chọn “Thêm vào MH chính”, rồi mở app từ icon mới.</p><p>Sổ trong Safari và sổ trong app đã cài là hai sổ khác nhau.</p></div></div>
+<section id="v-di-dau">
+<style>
+.sign{background:var(--sign);color:#fff;padding:16px 0 20px}
+.sign .plate{border:3px solid #fff;border-radius:14px;padding:16px 16px 18px}
+.sign .top{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:15px}
+.sign h1{font-size:clamp(33px,9.6vw,46px);line-height:1.05;font-weight:800;margin:10px 0 8px;text-wrap:balance}
+.sign .way{display:flex;gap:14px;align-items:flex-start}.sign svg{flex:none;width:58px;height:66px;margin-top:8px}
+.sign p{font-size:16px}
+.sign .row{margin-top:16px}.sign button,.sign a.btn:not(.go){background:#fff;color:#0a478c}.sign .alt{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+.sign.late{background:light-dark(#b81b15,#8e1713)}.sign.late button,.sign.late a.btn:not(.go){color:#8e1713}.sign.late .alt{color:#fff}
+.hrs{display:flex;gap:8px;overflow-x:auto;padding:14px 16px 4px;max-width:620px;margin:0 auto;scrollbar-width:none}
+.hrs button{flex:none;min-height:44px;padding:6px 15px}.hrs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.spot{padding:13px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center}
+.spot .hb{grid-column:1/-1;height:9px;background:var(--soft);border-radius:5px;margin:5px 0 3px}.spot .hb i{display:block;height:100%;border-radius:5px;background:var(--bar)}
+.spot .lv{font-weight:800;font-size:15px}.spot .dim{grid-column:1/-1}.spot .row{grid-column:1/-1;margin-top:6px}.spot .row>*{min-height:44px;font-size:15px}
+.warn{background:var(--yel);color:var(--yelink);padding:16px 0;margin-top:20px}.warn h2{margin:0 0 6px}.warn p+p{margin-top:6px}
+.plan{list-style:none;margin:0;padding:0}.plan li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.plan b{font-weight:800}
+</style>
+<div class="sign" id="sign"><div class="w"><div class="plate" id="plate"><div class="top"><span>Đang xem giờ này…</span></div><h1>Đi đâu có khách?</h1></div></div></div>
+<div class="hrs" id="hrs" aria-label="Chọn giờ"></div>
+<div class="w" style="margin-top:12px"><label for="here">Đang ở đâu? Chọn để tính thêm đường chạy tới<select id="here"></select></label><p class="dim" id="gpsMsg" aria-live="polite"></p></div>
+<div class="warn" id="warn" hidden></div>
+<div class="w">
+<h2 id="rankT">Khu nào dễ có khách</h2>
+<div id="rank"></div>
+<p class="dim" style="margin-top:10px" id="basis"></p>
+<h2 id="planT">Lịch chạy trong ca</h2>
+<ul class="plan" id="plan"></ul>
+</div>
+</section>
+
+<section id="v-tinh-cuoc" hidden>
+<style>
+.res{background:var(--soft);padding:20px 0;margin-top:20px}.res h2{margin:0;font-size:34px}.res dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 0}.res dt{font-size:14px;color:var(--dim)}.res dd{margin:0;font-weight:800;font-size:22px;line-height:1.2}
+.res .row{margin-top:16px}.res .row button:not(.go){background:var(--bg)}
+.pg{font-size:32px;line-height:1.05;font-weight:800;padding:22px 0 14px}
+</style>
+<div class="w"><h1 class="pg">Cuốc này đáng chạy không?</h1>
+<fieldset class="seg"><label><input type="radio" name="k" id="kApp" checked>Khách Green SM</label><label><input type="radio" name="k" id="kRieng">Khách riêng</label></fieldset>
+<div class="g2">
+<label>Km đi đón<input id="cDon" inputmode="decimal" placeholder="1,5"></label>
+<label>Km chở khách<input id="cKm" inputmode="decimal" placeholder="6"></label>
+<label>Tiền cước (nghìn)<input id="cTien" inputmode="decimal" placeholder="tự tính"></label>
+<label>Trả khách gần<select id="cTra"></select></label>
+</div>
+<label style="margin-top:12px;display:flex;gap:10px;align-items:center" id="lKh"><input type="checkbox" id="cKhu" style="width:24px;min-height:24px;margin:0;flex:none">Khứ hồi, có chờ khách</label>
+<label id="lCho" hidden style="margin-top:12px">Số giờ chờ khách<input id="cCho" inputmode="decimal" placeholder="1"></label>
+</div>
+<div class="res"><div class="w" id="res"></div></div>
+</section>
+
+<section id="v-so" hidden>
+<style>
+.day{background:var(--sign);color:#fff;padding:20px 0 22px}.day .big{font-size:clamp(42px,13vw,60px);font-weight:800;line-height:1.05}
+.day .pb{height:12px;border-radius:6px;background:rgba(255,255,255,.28);margin:12px 0 6px}.day .pb i{display:block;height:100%;border-radius:6px;background:#fff}
+.day dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 0}.day dt{font-size:14px}.day dd{margin:0;font-weight:800;font-size:19px}
+.moc{background:var(--yel);color:var(--yelink);padding:14px 0}.moc p{font-size:16px}.moc p+p{margin-top:6px}
+.log{list-style:none;margin:0;padding:0}.log li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.log button{min-height:44px;padding:6px 10px;font-size:14px}
+.wk{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:8px 10px;align-items:center;font-size:15px}.wk i{display:block;height:18px;background:var(--bar);border-radius:3px;min-width:2px}.wk b{text-align:right}
+details{border-top:1px solid var(--line);margin-top:18px}summary{font-weight:800;font-size:17px;padding:14px 0;cursor:pointer;min-height:46px}
+form{display:grid;gap:12px}.mo{position:relative;display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:9px;background:var(--soft);font-size:16px;font-weight:800;padding:8px 16px}.mo input{position:absolute;inset:0;opacity:0;height:100%;margin:0}
+</style>
+<div class="day"><div class="w" id="day"></div></div>
+<div class="moc" id="moc" hidden></div>
+<div class="w">
+<h2 id="fT">Ghi cuốc</h2>
+<form id="fTrip">
+<fieldset class="seg" style="margin:0"><label><input type="radio" name="tk" id="tApp" checked>Green SM</label><label><input type="radio" name="tk" id="tRieng">Khách riêng</label></fieldset>
+<div class="g2"><label>Tiền cước (nghìn)<input id="tTien" inputmode="decimal" placeholder="45" required></label><label>Tổng km (nếu nhớ)<input id="tKm" inputmode="decimal" placeholder="6"></label></div>
+<label>Đón ở khu nào<select id="tDon"></select></label>
+<div class="row"><button class="go" id="tSave">Ghi cuốc</button><button type="button" id="tHuy" hidden>Thôi sửa</button></div>
+<p class="dim" id="tMsg" aria-live="polite"></p>
+</form>
+<h2>Hôm nay</h2><ul class="log" id="log"></ul>
+<details><summary>Ghi chi phí: sạc, rửa xe, ăn uống</summary><form id="fCost"><div class="g2"><label>Loại<select id="xLoai"><option>Sạc điện</option><option>Rửa xe</option><option>Gửi xe, phí đường</option><option>Ăn uống</option><option>Sửa xe</option><option>Khác</option></select></label><label>Tiền (nghìn)<input id="xTien" inputmode="decimal" placeholder="30" required></label></div><button class="go">Ghi chi phí</button></form></details>
+<details id="dHen"><summary id="henT">Khách hẹn trước</summary><ul class="log" id="hen"></ul><form id="fHen" style="margin-top:14px"><div class="g2"><label>Tên khách<input id="hTen" required></label><label>Số điện thoại<input id="hSdt" type="tel" inputmode="tel"></label></div><label>Giờ đón<input id="hGio" type="datetime-local" required></label><label>Đi từ đâu tới đâu<input id="hNoi" placeholder="Xuân Khánh ra sân bay"></label><label>Giá đã chốt (nghìn)<input id="hGia" inputmode="decimal" placeholder="150"></label><button class="go">Lưu lịch hẹn</button></form></details>
+<h2>7 ngày qua</h2><div class="wk" id="wk"></div>
+<h2>Giờ nào ra tiền nhất</h2><div id="byh"></div>
+<p style="margin-top:28px"><a class="btn" href="#tuy-chinh" style="width:100%">Cài loại xe, doanh số khoán, mục tiêu</a></p>
+</div>
+</section>
+
+<section id="v-le-hoi" hidden>
+<style>
+.ev{padding:18px 0;border-bottom:1px solid var(--line)}.ev .when{font-weight:800;color:var(--bar)}.ev h3{font-size:21px;margin:2px 0 4px}.ev p{margin-top:6px}
+.ev .pick{background:var(--yel);color:var(--yelink);border-radius:9px;padding:9px 12px;font-weight:800;margin:10px 0}.ev .ban{border:2.5px solid var(--red);border-radius:9px;padding:9px 12px}.ev .row{margin-top:12px}
+</style>
+<div class="w"><h1 class="pg">Lễ hội, sự kiện Cần Thơ</h1><p class="dim" id="evInfo"></p>
+<p class="row" style="margin-top:12px" id="evBtnRow"><button id="evGo">Tải lại lịch</button></p><p class="dim" id="evMsg" aria-live="polite"></p>
+<div id="evs"></div></div>
+</section>
+
+<section id="v-tuy-chinh" hidden>
+<div class="w"><h1 class="pg">Cài đặt</h1>
+<form id="fSet">
+<fieldset class="seg" style="margin:0"><label><input type="radio" name="lx" id="sHang">Xe của hãng</label><label><input type="radio" name="lx" id="sMinh" checked>Xe mình, xe thuê</label></fieldset>
+<div id="gHang" hidden><label>Doanh số khoán một ngày (nghìn)<input id="sKhoan" inputmode="decimal" placeholder="hỏi đội trưởng"></label><p class="dim" style="margin-top:6px">Mức chia từ 26/12/2026: dưới 80% khoán được 20%, từ 80% được 28%, đủ khoán được 38%.</p></div>
+<div id="gMinh"><label>Tỷ lệ chia bình thường (%)<input id="sChia" inputmode="decimal"></label></div>
+<label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="sCt" style="width:24px;min-height:24px;margin:0;flex:none">Đang hưởng Mùa Đông Xanh (tới 28/2/2027)</label>
+<p class="dim">Xe hãng được cộng 6%, xe mình hoặc xe thuê nhận tới 100%. Phải giữ tỷ lệ nhận cuốc và hoàn thành cuốc: xe hãng từ 90%, xe mình từ 85%.</p>
+<div class="g2"><label>Muốn thực nhận mỗi ngày (nghìn)<input id="sMt" inputmode="decimal"></label><label>Tiền điện mỗi km (đồng)<input id="sDien" inputmode="numeric"></label></div>
+<div class="g2"><label>Ca sáng từ<input type="time" id="s1a"></label><label>đến<input type="time" id="s1b"></label><label>Ca chiều từ<input type="time" id="s2a"></label><label>đến<input type="time" id="s2b"></label></div>
+<h2 style="margin:12px 0 0">Bảng giá để báo khách riêng</h2>
+<div class="g2"><label>Mở cửa 2 km (đồng)<input id="g0" inputmode="numeric"></label><label>Km 3 đến 12<input id="g1" inputmode="numeric"></label><label>Km 13 đến 25<input id="g2" inputmode="numeric"></label><label>Từ km 26<input id="g3" inputmode="numeric"></label></div>
+<p class="dim">Giá có sẵn là cước Green SM Mini công bố ở TP.HCM. Cần Thơ có thể khác, sửa theo app của mình.</p>
+<button class="go">Lưu cài đặt</button><p class="dim" id="sMsg" aria-live="polite"></p>
+</form>
+<h2>Sao lưu sổ</h2><p>Sổ chỉ nằm trong máy này. Xóa app hoặc đổi điện thoại là mất, nên mỗi tuần sao lưu một lần vào Tệp hoặc gửi qua Zalo cho chính mình.</p>
+<div class="row" style="margin-top:12px"><button class="go" id="bOut">Sao lưu</button><label class="mo">Mở bản sao lưu<input type="file" id="bIn" accept=".json,application/json"></label></div><p class="dim" id="bMsg" aria-live="polite" style="margin-top:8px"></p></div>
+</section>
+
+<style>
+.tabs{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+.tabs div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:620px;margin:0 auto}
+.tabs a{display:grid;justify-items:center;gap:2px;padding:9px 2px 8px;text-decoration:none;color:var(--dim);font-size:13px;font-weight:600;min-height:60px}.tabs a[aria-current]{color:var(--bar);font-weight:800}
+.tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));max-width:588px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 8px 8px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:6;font-weight:600}#toast button{background:transparent;text-decoration:underline}
+</style>
+<div id="toast" hidden role="status"><span></span><button>Hoàn tác</button></div>
+<nav class="tabs"><div>
+<a href="#di-dau"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>Đi đâu</a>
+<a href="#tinh-cuoc"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.500 7h7M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg>Tính cuốc</a>
+<a href="#so"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></svg>Sổ tiền</a>
+<a href="#le-hoi"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Lễ hội</a>
+</div></nav>
+
+<script>
+{
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const P=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+P(d.getMonth()+1)+'-'+P(d.getDate());
+const vnd=n=>Math.round(n).toLocaleString('vi-VN')+'đ',k=n=>Math.round(n/1000).toLocaleString('vi-VN')+'k';
+const num=s=>{const v=parseFloat(String(s||'').trim().replace(',','.'));return v>0?v:0};
+const money=s=>{s=String(s||'').trim();if(!s)return 0;const v=/^\d+[.,]\d{1,2}$/.test(s)?parseFloat(s.replace(',','.')):+s.replace(/\D/g,'');return Math.round(v<10000?v*1000:v)};
+const hm=d=>d.getHours()+'h'+(d.getMinutes()?P(d.getMinutes()):''),hf=x=>{const m=Math.round(x*60);return Math.floor(m/60)%24+'h'+(m%60?P(m%60):'')};
+const DOW=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+const ls=(a,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('cx-'+a));v===null?localStorage.removeItem('cx-'+a):localStorage.setItem('cx-'+a,JSON.stringify(v))}catch{return null}};
+
+/* Khu đón khách. c: điểm dễ có khách theo giờ (0-100, ước tính), we: cộng thêm cuối tuần, y: lý do theo giờ */
+const S=[
+{id:'nk',n:'Bến Ninh Kiều',q:'Bến Ninh Kiều, Cần Thơ',p:[10.0336,105.788],we:12,c:[[4.5,45],[5,58],[6.5,45],[9,35],[11.5,50],[14,28],[17,50],[18.5,70],[20,80],[21.5,85],[23,58],[24,35]],y:[[4,'Khách du lịch đi chợ nổi sớm'],[7,'Khách ở khách sạn ra ngoài'],[11,'Khách ăn trưa'],[14,'Khách du lịch, khách sạn'],[17,'Khách ra bến chơi, ăn tối'],[20,'Khách ăn uống, chợ đêm ra về']]},
+{id:'xk',n:'Vincom Xuân Khánh',q:'Vincom Plaza Xuân Khánh, Cần Thơ',p:[10.0249,105.7755],we:10,c:[[6,15],[9,28],[11.5,50],[14,38],[16.5,60],[17.5,70],[19,72],[21,84],[21.8,88],[22.5,50],[23.5,20]],y:[[6,'Khu trường học, văn phòng'],[11,'Khách ăn uống, mua sắm'],[16,'Tan làm, tan học, đi ăn tối'],[20,'Khách xem phim, mua sắm ra về']]},
+{id:'dh',n:'ĐH Cần Thơ khu 2',q:'Đại học Cần Thơ khu 2, đường 3/2',p:[10.0299,105.7706],we:-22,c:[[5,12],[6.5,60],[7.3,55],[9,30],[11.3,55],[13,50],[15,40],[16.5,71],[17.5,74],[19,52],[21,50],[22.5,25]],y:[[5,'Sinh viên, giảng viên tới trường'],[11,'Tan học buổi sáng'],[13,'Khách ra vào trường buổi chiều'],[16,'Tan học, tan làm'],[19,'Sinh viên đi chơi, học tối về']]},
+{id:'bw',n:'BV Trung ương Cần Thơ',q:'Bệnh viện Đa khoa Trung ương Cần Thơ, 315 Nguyễn Văn Linh',p:[10.029,105.755],we:-18,c:[[4.5,40],[6,68],[7.5,72],[9,66],[10.5,78],[11.5,72],[13.5,52],[15,64],[16.5,66],[18,46],[20,34],[22,20]],y:[[4,'Khách tỉnh lên khám sớm'],[9,'Khám xong ra về'],[13,'Vào khám chiều'],[15,'Xuất viện, khám xong, thăm bệnh'],[19,'Người nhà thăm bệnh về']]},
+{id:'bt',n:'BV Đa khoa TP Cần Thơ',q:'Bệnh viện Đa khoa Thành phố Cần Thơ, Châu Văn Liêm',p:[10.0337,105.783],we:-15,c:[[5,30],[6.5,58],[9,56],[10.7,68],[13.5,45],[15.5,56],[17,56],[19,36],[22,18]],y:[[4,'Khách tới khám sớm'],[9,'Khám xong ra về'],[13,'Vào khám chiều'],[15,'Xuất viện, thăm bệnh'],[19,'Người nhà thăm bệnh về']]},
+{id:'bx',n:'Bến xe trung tâm',q:'Bến xe Trung tâm thành phố Cần Thơ, Cái Răng',p:[10.0021,105.764],we:4,xa:4,c:[[3.5,60],[4.5,74],[5.7,80],[7,70],[9,50],[12,45],[15,52],[17,64],[19,58],[21,50],[23,42],[24,40]],y:[[3,'Xe đêm về bến, khách đi chuyến sớm'],[8,'Khách xuống bến rải rác'],[15,'Xe từ TP.HCM về, khách đi chuyến chiều'],[20,'Khách chuyến tối']]},
+{id:'sb',n:'Sân bay Cần Thơ',q:'Sân bay quốc tế Cần Thơ',p:[10.0851,105.7119],we:0,xa:18,c:[[0,10],[24,10]],y:[[0,'Chỉ lên khi sắp có chuyến đáp']]},
+{id:'ak',n:'KDC An Khánh, 91B',q:'Khu dân cư 91B, An Khánh, Cần Thơ',p:[10.028,105.75],we:-25,c:[[5,35],[6,66],[6.8,79],[7.6,70],[9,34],[13,40],[17,36],[19,40],[21,28]],y:[[5,'Người ta đi làm, đưa con đi học'],[9,'Khách lẻ trong khu dân cư'],[18,'Khách đi ăn, đi chơi']]},
+{id:'hp',n:'KDC Hưng Phú, Nam Cần Thơ',q:'Khu dân cư Hưng Phú, Cái Răng, Cần Thơ',p:[10.018,105.795],we:-22,c:[[5,34],[6,63],[6.8,76],[7.6,66],[9,32],[13,38],[17,34],[19,42],[21,28]],y:[[5,'Người ta qua cầu đi làm, đi học'],[9,'Khách lẻ trong khu dân cư'],[18,'Khách qua trung tâm ăn, chơi']]},
+{id:'hv',n:'Vincom Hùng Vương',q:'Vincom Plaza Hùng Vương, Cần Thơ',p:[10.0455,105.7795],we:10,c:[[7,15],[10,34],[12,46],[15,36],[17,54],[19,64],[21,76],[21.8,79],[22.5,42],[23.5,18]],y:[[7,'Khu văn phòng, bến tàu xe'],[11,'Khách ăn uống, mua sắm'],[17,'Khách đi ăn tối, xem phim'],[20,'Khách mua sắm, xem phim ra về']]},
+{id:'lt',n:'Lotte Mart Mậu Thân',q:'Lotte Mart Cần Thơ, Mậu Thân',p:[10.0436,105.766],we:12,c:[[7,14],[9,28],[11,44],[15,36],[17,50],[19,62],[21,66],[21.8,64],[22.5,22]],y:[[7,'Khách đi siêu thị'],[17,'Khách đi siêu thị sau giờ làm'],[20,'Khách xách đồ ra về']]},
+{id:'gb',n:'GO! Cần Thơ',q:'GO! Cần Thơ, Hưng Phú, Cái Răng',p:[10.0137,105.785],we:12,c:[[7,14],[9,30],[11,42],[15,34],[17,46],[19,58],[21,60],[21.8,55],[22.5,20]],y:[[7,'Khách đi siêu thị'],[17,'Khách đi siêu thị sau giờ làm'],[20,'Khách xách đồ ra về']]},
+{id:'sh',n:'Công viên Sông Hậu',q:'Công viên Sông Hậu, Cái Khế, Cần Thơ',p:[10.048,105.789],we:10,c:[[5,22],[7,18],[16,25],[18,42],[20,50],[21.5,50],[23,25]],y:[[5,'Người đi tập thể dục'],[16,'Khách ra hóng mát, đi chơi']]},
+{id:'ub',n:'Đại lộ Hòa Bình',q:'Trụ sở UBND thành phố Cần Thơ, 2 Hòa Bình',p:[10.034,105.7835],we:4,c:[[6,30],[8,34],[11.3,46],[14,32],[17,54],[19,48],[21,46],[22.5,25]],y:[[6,'Văn phòng, ngân hàng, cơ quan'],[16,'Tan làm quanh trung tâm'],[19,'Khách ăn tối trung tâm']]}];
+const by=Object.fromEntries(S.map(s=>[s.id,s]));
+/* Giờ đáp VCA theo bảng đến ngày 23/11/2026; meta/flights trong kho dữ liệu sẽ thay danh sách này */
+let FL=['08:50','09:00','11:10','14:10','14:15','14:50','19:20','19:50'];
+const DEF={loai:'minh',khoan:0,chia:80,ct:true,mt:800000,dien:430,ca:[['05:30','09:00'],['16:30','21:30']],gia:[27500,13200,12400,10700],luu:false};
+let cfg={...DEF},log=new Map,book=new Map,evs=new Map,evMeta=null,ready=false,an=new Set(ls('an')||[]),sel=null,here=ls('here')||'',wait=ls('wait'),edit=null;
+const tm=s=>+s.slice(0,2)+s.slice(3,5)/60,dt=s=>new Date(s);
+
+const curve=(c,h)=>{if(h<3&&c[0][0]>h)h+=24;if(h<=c[0][0])return c[0][1];for(let i=1;i<c.length;i++)if(h<=c[i][0]){const[a,x]=c[i-1],[b,y]=c[i];return x+(y-x)*(h-a)/(b-a)}return c[c.length-1][1]};
+const why=(s,h)=>{let r=s.y[0][1];for(const[a,t]of s.y)if(h>=a)r=t;return r};
+const isWe=d=>d.getDay()%6===0;
+function learned(id,h,we){const a=[];for(const l of log.values())if(l.k==='wait'&&l.t>Date.now()-60*864e5&&l.spot===id){const d=new Date(l.t),x=d.getHours()+d.getMinutes()/60;if(Math.abs(x-h)<=1.5&&isWe(d)===we)a.push(l.ok?l.min:l.min*1.6+5)}return a}
+function score(s,d){
+  const h=d.getHours()+d.getMinutes()/60,we=isWe(d);let v=curve(s.c,h)+(we?s.we:0),r=why(s,h),ev=null;
+  if(s.id==='bx'&&((d.getDay()===5&&h>=15&&h<21)||(d.getDay()===0&&h>=14&&h<21))){v+=13;r='Cuối tuần, khách về quê hoặc lên lại thành phố'}
+  if(s.id==='dh'&&d.getDay()===0&&h>=15){v+=20;r='Sinh viên ở quê lên lại'}
+  if(s.id==='sb'){const m=h*60,f=FL.map(x=>tm(x)*60).filter(x=>m>=x-20&&m<=x+45);if(f.length){v=74+Math.min(12,f.length*5);r='Chuyến đáp '+f.map(x=>hf(x/60)).join(', ')+', khách ra trong 10 đến 40 phút'}else{const n=FL.map(tm).sort((a,b)=>a-b).find(x=>x>h);r=n?'Chuyến đáp kế tiếp khoảng '+hf(n)+'. Chưa cần lên':'Hết chuyến đáp trong lịch hôm nay'}}
+  for(const e of evs.values()){if(e.spot!==s.id||an.has(e.id)||!okEv(e)||e.status==='cancelled')continue;const a=dt(e.start),x=e.hotFrom?dt(e.hotFrom):0,y=e.hotTo?dt(e.hotTo):0;
+    if(x&&d>=x&&d<=y){v=Math.max(v+30,92);r='Tan '+e.title;ev=e}else if(d>=a-5400e3&&d<a){v+=6;r='Sắp có '+e.title+'. Chở khách tới đây dễ, đón khách ra thì chưa';ev=e}}
+  v=Math.max(3,Math.min(98,v));const L=learned(s.id,h,we);
+  if(L.length){const w0=40-.36*v,w=(w0*3+L.reduce((a,b)=>a+b,0))/(3+L.length);v=Math.max(3,Math.min(98,(40-w)/.36))}
+  return{s,v,r,ev,n:L.length,avg:L.length?L.reduce((a,b)=>a+b,0)/L.length:0}}
+const dist=(a,b)=>{const y=(a[0]-b[0])*110.6,x=(a[1]-b[1])*109.6;return Math.hypot(x,y)*1.25};
+const mins=km=>Math.max(2,Math.round(km/(km>6?34:24)*60+1));
+const rank=(d,from)=>S.map(s=>{const o=score(s,d);o.km=from&&from!==s.id&&by[from]?dist(by[from].p,s.p):0;o.f=o.v+(o.v>30?s.xa||0:0)-(o.km?mins(o.km)*.9:0);/* xa: cuốc từ đây thường dài, tiền hơn */return o}).sort((a,b)=>b.f-a.f);
+const lv=v=>v>=75?'Rất đông':v>=55?'Đông':v>=35?'Vừa':'Vắng';
+const nav=q=>'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(q);
+const ARR='<svg viewBox="0 0 58 66" fill="#fff" aria-hidden="true"><path d="M29 2 54 30H39v34H19V30H4z"/></svg>';
+
+function when(){const n=new Date;if(sel===null)return n;const d=new Date(n);d.setMinutes(0,0,0);d.setHours(n.getHours()+sel);return d}
+function drawGo(){
+  const d=when(),R=rank(d,here),t=R[0],now=sel===null;
+  const head=now?'Bây giờ '+hm(d):'Lúc '+hm(d),day=DOW[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1);
+  if(wait){const o=by[wait.spot],m=Math.floor((Date.now()-wait.t)/6e4),R2=rank(new Date,wait.spot).filter(x=>x.s.id!==wait.spot),late=m>=15;
+    $('sign').classList.toggle('late',late);
+    $('plate').innerHTML=`<div class="top"><span>Đang chờ ở ${E(o.n)}</span><span id="clk"></span></div><h1>${late?'Đổi chỗ: '+E(R2[0].s.n):'Chờ thêm '+(15-m)+' phút'}</h1><p>${late?`Chờ ${m} phút chưa có cuốc. ${E(R2[0].r)}, cách khoảng ${R2[0].km.toFixed(1).replace('.',',')} km.`:'Quá 15 phút không có cuốc, app sẽ chỉ chỗ khác.'}</p><div class="row"><button data-w="ok">Có cuốc rồi</button><button class="alt" data-w="no">Bỏ, đổi chỗ</button></div>`;clock()}
+  else{$('sign').classList.remove('late');$('plate').innerHTML=`<div class="top"><span>${head}</span><span>${day}</span></div><div class="way">${ARR}<div><h1>${E(t.s.n)}</h1><p>${lv(t.v)}. ${E(t.r)}.${t.km?` Cách khoảng ${t.km.toFixed(1).replace('.',',')} km, ${mins(t.km)} phút.`:''}</p></div></div><div class="row"><a class="btn" href="${E(nav(t.s.q))}" target="_blank" rel="noopener">Chỉ đường</a>${now?`<button class="alt" data-c="${t.s.id}">Tới rồi, bắt đầu chờ</button>`:''}</div>`}
+  $('hrs').innerHTML=[null,1,2,3,4,5,6,7,8,10,12,14].map(x=>{const n=new Date;n.setMinutes(0);return`<button data-h="${x}" aria-pressed="${x===sel}">${x===null?'Bây giờ':((n.getHours()+x)%24)+'h'}</button>`}).join('');
+  $('rankT').textContent=now?'Khu nào đang dễ có khách':'Khu nào dễ có khách lúc '+hm(d);
+  $('rank').innerHTML=R.slice(0,7).map((o,i)=>`<div class="spot"><h3>${E(o.s.n)}</h3><span class="lv">${lv(o.v)}</span><div class="hb"><i style="width:${o.v}%"></i></div><span class="dim">${E(o.r)}.${o.km?` Khoảng ${mins(o.km)} phút chạy.`:''}${o.n?` Lần trước chờ trung bình ${Math.round(o.avg)} phút (${o.n} lần).`:''}</span>${i&&i<4?`<div class="row"><a class="btn" href="${E(nav(o.s.q))}" target="_blank" rel="noopener">Chỉ đường</a>${now&&!wait?`<button data-c="${o.s.id}">Chờ ở đây</button>`:''}</div>`:''}</div>`).join('');
+  const nw=[...log.values()].filter(l=>l.k==='wait').length;
+  $('basis').textContent=nw?`Mức đông tính từ thói quen đi lại, giờ bay, lễ hội và ${nw} lần chờ đã ghi. Càng bấm giờ chờ nhiều, xếp hạng càng sát.`:'Mức đông là ước tính từ thói quen đi lại, giờ bay và lễ hội, chưa phải số đo khách thật. Mỗi lần tới nơi bấm “Bắt đầu chờ”, app học theo thời gian chờ của chính mình.';
+  /* lễ hội trong 24 giờ */
+  const n=Date.now(),up=evList().filter(e=>dt(e.hotTo||e.end||e.start)>n&&dt(e.start)-n<30*36e5)[0];
+  $('warn').hidden=!up;if(up)$('warn').innerHTML=`<div class="w"><h2>${E(up.title)}</h2><p>${E(evWhen(up))}, ${E(up.place)}.${up.hotFrom?` Đón khách ra về từ ${hm(dt(up.hotFrom))} đến ${hm(dt(up.hotTo))}.`:''}</p>${up.closed?`<p><b>Đường cấm:</b> ${E(up.closed)}</p>`:''}</div>`;
+  drawPlan()}
+function drawPlan(){
+  const n=new Date;let d0=new Date(n);const last=tm(cfg.ca[1][1]);if(n.getHours()+n.getMinutes()/60>=last)d0.setDate(d0.getDate()+1);
+  const today=ymd(d0)===ymd(n),cur=n.getHours()+n.getMinutes()/60,out=[];
+  for(const[a,b]of cfg.ca){const y=tm(b);let x=tm(a);if(today&&cur>=y)continue;if(today&&cur>x)x=Math.floor(cur*2)/2;let prev=null;
+    for(;x<y;x+=.5){const d=new Date(d0);d.setHours(0,Math.round(x*60)+10,0,0);const R=rank(d,prev?prev.o.s.id:'');const o=R[0];if(prev&&prev.o.s.id===o.s.id)prev.b=Math.min(y,x+.5);else{prev={a:x,b:Math.min(y,x+.5),o};out.push(prev)}}}
+  let h=out.map(p=>`<li><b>${hf(p.a)} – ${hf(p.b)}</b><span><b>${E(p.o.s.n)}</b><br><span class="dim">${E(p.o.r)}</span></span></li>`).join('');
+  const ds=ymd(d0),end=dt(ds+'T'+cfg.ca[1][1]);
+  for(const e of evList())if(e.start.slice(0,10)===ds&&e.hotTo&&dt(e.hotTo)>end){const a=new Date(Math.max(end,dt(e.hotFrom)));h+=`<li><b class="red">${hm(a)} – ${hm(dt(e.hotTo))}</b><span><b>Ở lại thêm nếu còn khỏe</b><br><span class="dim">Khách tan ${E(e.title)} ở ${E(by[e.spot]?.n||e.place)}</span></span></li>`}
+  $('planT').textContent=(today?'Lịch chạy hôm nay':'Lịch chạy ngày mai')+', '+DOW[d0.getDay()].toLowerCase();$('plan').innerHTML=h}
+function clock(){const c=$('clk');if(!c||!wait)return;const s=Math.floor((Date.now()-wait.t)/1000);c.textContent=Math.floor(s/60)+':'+P(s%60)}
+
+/* tiền */
+const ctOn=()=>cfg.ct&&new Date<new Date(2027,2,1);
+const tier=x=>!cfg.khoan?.28:x>=cfg.khoan?.38:x>=cfg.khoan*.8?.28:.2;
+const pay=x=>cfg.loai==='hang'?x*(tier(x)+(ctOn()?.06:0)):x*(ctOn()?1:cfg.chia/100);
+const fare=km=>{const g=cfg.gia;return km<=0?0:Math.round((g[0]+Math.max(0,Math.min(km,12)-2)*g[1]+Math.max(0,Math.min(km,25)-12)*g[2]+Math.max(0,km-25)*g[3])/1000)*1000};
+function sum(ds){let app=0,rieng=0,n=0,na=0,km=0,cost=0,sac=0,skip=0;for(const l of log.values()){if(l.d!==ds)continue;if(l.k==='trip'){n++;km+=l.km||0;if(l.app){app+=l.tien;na++}else rieng+=l.tien}else if(l.k==='cost'){cost+=l.tien;if(l.loai==='Sạc điện')sac=1}else if(l.k==='skip')skip++}
+  const p=pay(app);return{app,rieng,n,na,km,cost,skip,p,net:p+rieng-cost-(sac?0:km*cfg.dien)}}
+const thr=()=>cfg.loai==='hang'?.9:.85,room=t=>Math.floor(t.na*(1-thr())/thr()+1e-9)-t.skip;
+const ratePH=()=>cfg.mt/cfg.ca.reduce((a,[x,y])=>a+tm(y)-tm(x),0);
+
+let last=null;
+function drawCalc(){
+  const app=$('kApp').checked,don=num($('cDon').value),km=num($('cKm').value),kh=!app&&$('cKhu').checked,cho=kh?num($('cCho').value):0;
+  $('lKh').hidden=app;$('lCho').hidden=!kh;$('cTien').placeholder=km?k(fare(kh?km*2:km)+cho*6e4).replace('k',''):'tự tính';
+  if(!km){$('res').innerHTML='<h2>Nhập số km</h2><p>Chỉ cần km chở khách. Bỏ trống tiền cước thì app tự tính theo bảng giá.</p>';last=null;return}
+  const run=kh?km*2:km,gia=fare(run)+cho*6e4,t=money($('cTien').value)||gia,td=sum(ymd(new Date));
+  const tra=$('cTra').value,back=kh?0:tra?0:km>15?Math.round(km-5):0,all=don+run+back;
+  const nhan=app?pay(td.app+t)-pay(td.app):t,net=nhan-all*cfg.dien;
+  const mv=don/24*60+(run+back)/(km>12?38:25)*60+4+cho*60,ar=new Date(Date.now()+mv*6e4),w=back||kh?6:tra?Math.max(4,40-.36*score(by[tra],ar).v):15;
+  const ph=net/(mv+w)*60,q=ph/ratePH(),rm=room(td);
+  const lift=app&&cfg.loai==='hang'&&cfg.khoan&&tier(td.app+t)>tier(td.app);
+  const v=lift?'Nhận ngay':q>=1?'Nên chạy':q>=.7?'Chạy được':app&&rm<1?'Vẫn nên nhận':'Không đáng';
+  const note=lift?`Cuốc này đẩy doanh số qua mốc ${Math.round(tier(td.app+t)*100)}%, cả ngày được tính theo mức mới.`:q>=1?'Bằng hoặc hơn mức tiền mỗi giờ mình cần.':q>=.7?'Hơi thấp hơn mức cần, nhận khi đang vắng.':app&&rm<1?`Cuốc này thấp, nhưng bỏ thì tỷ lệ nhận cuốc hôm nay xuống dưới ${Math.round(thr()*100)}%.`:'Đứng chờ cuốc khác lợi hơn.';
+  const appGia=fare(run)-Math.min(fare(run)*.25,15e4);
+  last={t,app,km:Math.round(all*10)/10,run,kh,cho};
+  $('res').innerHTML=`<h2>${v}</h2><p>${note}</p><dl><div><dt>Thực nhận</dt><dd>${vnd(net)}</dd></div><div><dt>Tiền mỗi giờ</dt><dd>${k(ph)}</dd></div><div><dt>Cước khách trả</dt><dd>${vnd(t)}</dd></div><div><dt>Tổng thời gian</dt><dd>${Math.round(mv+w)} phút</dd></div></dl><p class="dim" style="margin-top:12px">Mình cần khoảng ${k(ratePH())} mỗi giờ để đạt ${k(cfg.mt)} một ngày. ${back?`Đã tính chạy về không khoảng ${back} km. `:''}Thời gian gồm lúc đi đón và chờ cuốc sau.</p>${app?`<p class="dim" style="margin-top:6px">${rm>0?`Hôm nay còn bỏ được ${rm} cuốc.`:`Chưa bỏ được cuốc nào nếu muốn giữ ${Math.round(thr()*100)}%.`}</p>`:`<p style="margin-top:10px">Giá theo bảng: <b>${vnd(gia)}</b>. ${new Date<new Date(2027,2,1)?`Khách tự đặt app đang được giảm 25%, trả khoảng <b>${vnd(appGia+cho*6e4)}</b>.`:''}</p>`}<div class="row"><button class="go" data-r="log">Ghi vào sổ</button>${app?'<button data-r="skip">Bỏ cuốc này</button>':'<button data-r="copy">Chép báo giá</button>'}</div><p class="dim" id="cMsg" aria-live="polite" style="margin-top:8px"></p>`}
+
+function drawBook(){
+  const n=new Date,ds=ymd(n),t=sum(ds),pc=Math.max(0,Math.min(100,t.net/cfg.mt*100));
+  $('day').innerHTML=`<p>Thực nhận hôm nay, ${n.getDate()}/${n.getMonth()+1}</p><p class="big">${vnd(t.net)}</p><div class="pb"><i style="width:${pc}%"></i></div><p>${t.net>=cfg.mt?'Đạt mục tiêu '+k(cfg.mt)+' rồi':'Còn '+vnd(cfg.mt-t.net)+' nữa là đạt '+k(cfg.mt)}</p><dl><div><dt>Doanh số</dt><dd>${vnd(t.app+t.rieng)}</dd></div><div><dt>Số cuốc</dt><dd>${t.n}</dd></div><div><dt>Chi phí</dt><dd>${vnd(t.app+t.rieng-t.net-(t.app-t.p))}</dd></div></dl>`;
+  let m='';
+  if(!cfg.luu)m=`<p><b>Cài một lần cho đúng tiền:</b> xe của hãng hay xe mình? <a href="#tuy-chinh" style="color:inherit;font-weight:800">Cài ngay</a></p>`;
+  else if(cfg.loai==='hang'&&cfg.khoan&&t.app<cfg.khoan){const g=t.app<cfg.khoan*.8?cfg.khoan*.8:cfg.khoan,up=pay(g)-pay(t.app);m=`<p><b>Thêm ${vnd(g-t.app)} doanh số là lên mức ${Math.round(tier(g)*100)}%.</b> Qua mốc này, tiền chia của cả ngày tăng ${vnd(up)}.</p>`}
+  if(cfg.luu){const r=room(t);m+=`<p>${t.skip?`Đã bỏ ${t.skip} cuốc. `:''}${r>0?`Còn bỏ được ${r} cuốc mà vẫn giữ tỷ lệ nhận ${Math.round(thr()*100)}%.`:r<0?`Tỷ lệ nhận cuốc đang dưới ${Math.round(thr()*100)}%, ráng nhận hết để kéo lên.`:`Đừng bỏ cuốc lúc này, để giữ tỷ lệ nhận ${Math.round(thr()*100)}%.`}</p>`}
+  $('moc').hidden=!m;$('moc').innerHTML='<div class="w">'+m+'</div>';
+  const L=[...log.values()].filter(l=>l.d===ds&&l.k!=='wait').sort((a,b)=>b.t-a.t);
+  $('log').innerHTML=L.map(l=>`<li><span><b>${l.k==='trip'?vnd(l.tien):l.k==='cost'?'−'+vnd(l.tien):'Bỏ cuốc'}</b><br><span class="dim">${hm(new Date(l.t))}, ${l.k==='trip'?(l.app?'Green SM':'khách riêng')+(l.spot&&by[l.spot]?', '+E(by[l.spot].n):''):l.k==='cost'?E(l.loai):'Green SM'}</span></span>${l.k==='trip'?`<button data-e="${E(l.id)}">Sửa</button>`:'<span></span>'}<button data-x="${E(l.id)}">Xóa</button></li>`).join('')||'<li><span class="dim">Chưa có cuốc nào. Xong mỗi cuốc ghi tiền vào ô trên, mất khoảng năm giây.</span></li>';
+  const B=[...book.values()].filter(b=>!b.xong).sort((a,b)=>a.gio<b.gio?-1:1);
+  $('henT').textContent='Khách hẹn trước'+(B.length?' ('+B.length+')':'');
+  $('hen').innerHTML=B.map(b=>{const d=dt(b.gio);return`<li><span><b>${hm(d)}, ${d.getDate()}/${d.getMonth()+1}: ${E(b.ten)}</b><br><span class="dim">${E(b.noi)}${b.gia?', '+vnd(b.gia):''}${b.sdt?`<br><a href="tel:${E(b.sdt.replace(/[^\d+]/g,''))}" style="color:var(--bar)">${E(b.sdt)}</a>`:''}</span></span><button data-bd="${E(b.id)}">Chạy xong</button><button data-bx="${E(b.id)}">Xóa</button></li>`}).join('')||'<li><span class="dim">Chưa có khách hẹn.</span></li>';
+  const W=[];for(let i=6;i>=0;i--){const d=new Date(n);d.setDate(d.getDate()-i);W.push([i?DOW[d.getDay()]:'Hôm nay',sum(ymd(d)).net])}const mx=Math.max(1,...W.map(x=>x[1]));
+  $('wk').innerHTML=W.map(([a,b])=>`<span>${a}</span><i style="width:${Math.max(0,b)/mx*100}%"></i><b>${b?k(b):'0'}</b>`).join('');
+  const T=[...log.values()].filter(l=>l.k==='trip'&&l.t>Date.now()-30*864e5),H={};for(const l of T){const h=Math.floor(new Date(l.t).getHours()/2)*2;(H[h]??={s:0,d:new Set}).s+=l.tien;H[h].d.add(l.d)}
+  const HH=Object.entries(H).map(([h,o])=>[+h,o.s/o.d.size]).sort((a,b)=>b[1]-a[1]).slice(0,6),hx=Math.max(1,...HH.map(x=>x[1]));
+  $('byh').innerHTML=T.length<10?`<p class="dim">Ghi thêm ${10-T.length} cuốc nữa là app chỉ được giờ nào mình kiếm tốt nhất.</p>`:'<div class="wk">'+HH.map(([h,v])=>`<span>${h}h – ${h+2}h</span><i style="width:${v/hx*100}%"></i><b>${k(v)}</b>`).join('')+'</div><p class="dim" style="margin-top:8px">Doanh số trung bình mỗi ngày có chạy khung giờ đó, 30 ngày qua.</p>'}
+
+/* lễ hội */
+const okEv=e=>e&&typeof e.title==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(e.start||'');
+const evList=()=>[...evs.values()].filter(e=>okEv(e)&&!an.has(e.id)&&e.status!=='cancelled').sort((a,b)=>a.start<b.start?-1:1);
+const evWhen=e=>{const d=dt(e.start),n=new Date,m=new Date(n);m.setDate(m.getDate()+1);const x=ymd(d);return(x===ymd(n)?'Hôm nay':x===ymd(m)?'Ngày mai':DOW[d.getDay()])+' '+d.getDate()+'/'+(d.getMonth()+1)+', '+hm(d)};
+function drawEv(){
+  const L=evList().filter(e=>dt(e.hotTo||e.end||e.start)>Date.now()-36e5);
+  $('evs').innerHTML=L.map(e=>`<article class="ev"><p class="when">${E(evWhen(e))}</p><h3>${E(e.title)}</h3><p>${E(e.place)}</p>${e.hotFrom&&e.hotTo?`<p class="pick">Đón khách ra về: ${hm(dt(e.hotFrom))} – ${hm(dt(e.hotTo))}</p>`:''}${e.closed?`<p class="ban"><b class="red">Đường cấm:</b> ${E(e.closed)}</p>`:''}${e.tip?`<p>${E(e.tip)}</p>`:''}<div class="row"><a class="btn go" href="${E(nav(by[e.spot]?.q||e.place+', Cần Thơ'))}" target="_blank" rel="noopener">Chỉ đường</a>${/^https:\/\//.test(e.url||'')?`<a class="btn" href="${E(e.url)}" target="_blank" rel="noopener">Xem nguồn</a>`:''}<button data-an="${E(e.id)}">Ẩn</button></div></article>`).join('')||`<p style="padding:20px 0">${ready?'Chưa có sự kiện nào sắp tới trong lịch.':'Đang mở lịch…'}</p>`;
+  $('evInfo').textContent=evMeta?.at?'Cập nhật '+hm(dt(evMeta.at))+' ngày '+dt(evMeta.at).getDate()+'/'+(dt(evMeta.at).getMonth()+1)+'.'+(Date.now()-dt(evMeta.at)>4*864e5?' Lịch đã cũ, coi thêm báo trước khi chạy.':''):'Lịch gom từ báo và thông báo của thành phố.'}
+
+function drawSet(){const c=cfg;$(c.loai==='hang'?'sHang':'sMinh').checked=true;$('sKhoan').value=c.khoan?c.khoan/1000:'';$('sChia').value=c.chia;$('sCt').checked=c.ct;$('sMt').value=c.mt/1000;$('sDien').value=c.dien;['s1a','s1b','s2a','s2b'].forEach((i,x)=>$(i).value=c.ca[x>>1][x&1]);c.gia.forEach((g,i)=>$('g'+i).value=g);tog()}
+const tog=()=>{const h=$('sHang').checked;$('gHang').hidden=!h;$('gMinh').hidden=h};
+
+/* lưu trữ */
+const maps={log,book};
+function note(t,undo){const o=$('toast');o.hidden=false;o.firstElementChild.textContent=t;const b=o.lastElementChild;b.hidden=!undo;b.onclick=()=>{o.hidden=true;undo&&undo()};clearTimeout(note.t);note.t=setTimeout(()=>o.hidden=true,6000)}
+const pack=()=>({app:'chay-xe',v:1,log:[...log.values()],book:[...book.values()],cfg});
+const keep=()=>{try{localStorage.setItem('cx-data',JSON.stringify(pack()));return true}catch{note('Máy không lưu được. Sao lưu sổ ngay rồi dọn bớt bộ nhớ');return false}};
+function put(col,id,data){maps[col].set(id,{...data,id});const ok=keep();draw();return ok}
+function del(col,id){const o=maps[col].get(id);if(!o)return;maps[col].delete(id);draw();keep();return o}
+const add=o=>{const t=o.t||Date.now(),id=t.toString(36)+Math.random().toString(36).slice(2,6);put('log',id,{...o,t,d:ymd(new Date(t))});return id};
+
+let view='di-dau';
+function draw(){if(view==='di-dau')drawGo();else if(view==='tinh-cuoc')drawCalc();else if(view==='so')drawBook();else if(view==='le-hoi')drawEv()}
+function route(top){const h=location.hash.slice(1);view=['di-dau','tinh-cuoc','so','le-hoi','tuy-chinh'].includes(h)?h:'di-dau';for(const s of document.querySelectorAll('body>section'))s.hidden=s.id!=='v-'+view;for(const a of document.querySelectorAll('.tabs a'))a.hash==='#'+view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');draw();if(top)scrollTo(0,0)}
+const opt='<option value="">Không chọn</option>'+S.map(s=>`<option value="${s.id}">${E(s.n)}</option>`).join('');
+for(const i of['here','cTra','tDon'])$(i).innerHTML=opt;$('here').options[0].insertAdjacentHTML('afterend','<option value="gps">Vị trí của tôi (GPS)</option>');$('here').value=here;
+addEventListener('hashchange',()=>route(1));
+
+$('here').onchange=e=>{here=e.target.value;ls('here',here);drawGo();if(here==='gps')gps();else $('gpsMsg').textContent=''};
+/* vị trí chỉ dùng trong máy để tính đường chạy, không gửi đi đâu */
+function gps(){if(here!=='gps'||document.hidden)return;if(!navigator.geolocation){$('gpsMsg').textContent='Máy này không cho lấy vị trí.';return}
+  if(!by.gps)$('gpsMsg').textContent='Đang lấy vị trí…';
+  navigator.geolocation.getCurrentPosition(p=>{by.gps={n:'chỗ mình',p:[p.coords.latitude,p.coords.longitude]};const n=S.map(s=>[dist(by.gps.p,s.p),s]).sort((a,b)=>a[0]-b[0])[0];$('gpsMsg').textContent=n[0]>40?'Đang ở xa Cần Thơ, xếp hạng chỉ để tham khảo.':'Đang ở gần '+n[1].n+'.';if(view==='di-dau')drawGo()},e=>{$('gpsMsg').textContent=e.code===1?'Chưa cho phép lấy vị trí. Vào Cài đặt iPhone, Quyền riêng tư, Dịch vụ định vị để bật, hoặc chọn khu bằng tay.':'Chưa lấy được vị trí, chọn khu bằng tay giúp.'},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}
+setInterval(gps,120000);
+$('hrs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=$('hrs').scrollLeft;sel=b.dataset.h==='null'?null:+b.dataset.h;drawGo();$('hrs').scrollLeft=x};
+$('v-di-dau').addEventListener('click',e=>{const b=e.target.closest('[data-c],[data-w]');if(!b)return;
+  if(b.dataset.c){wait={spot:b.dataset.c,t:Date.now()};if(here!=='gps'){here=wait.spot;$('here').value=here;ls('here',here)}ls('wait',wait);drawGo();scrollTo(0,0);return}
+  const ok=b.dataset.w==='ok',w=wait,min=Math.round((Date.now()-w.t)/6e4);wait=null;ls('wait',null);if(min<=180)add({k:'wait',spot:w.spot,min,ok});else drawGo();
+  if(ok){$('tDon').value=w.spot;location.hash='so';note('Chạy xong nhớ ghi tiền cuốc này')}});
+$('v-tinh-cuoc').addEventListener('input',drawCalc);
+$('res').onclick=async e=>{const r=e.target.closest('button')?.dataset.r;if(!r||!last)return;const l=last;
+  if(r==='copy'){const s=`Dạ quãng đường khoảng ${String(l.run).replace('.',',')} km${l.kh?' khứ hồi'+(l.cho?', chờ '+String(l.cho).replace('.',',')+' giờ':''):''}, em lấy ${vnd(l.t)} trọn gói. Anh/chị cho em xin giờ và điểm đón ạ.`;try{await navigator.clipboard.writeText(s);$('cMsg').textContent='Đã chép. Dán vào Zalo gửi khách.'}catch{$('cMsg').textContent=s}return}
+  const id=add(r==='skip'?{k:'skip'}:{k:'trip',app:l.app,tien:l.t,km:l.km,spot:''});for(const i of['cDon','cKm','cTien','cCho'])$(i).value='';drawCalc();note(r==='skip'?'Đã ghi bỏ một cuốc':'Đã ghi '+vnd(l.t)+' vào sổ',()=>del('log',id))};
+const cancelEdit=()=>{edit=null;$('fTrip').reset();$('fT').textContent='Ghi cuốc';$('tSave').textContent='Ghi cuốc';$('tHuy').hidden=true;$('tMsg').textContent=''};
+$('tHuy').onclick=cancelEdit;
+$('tTien').oninput=()=>{const m=money($('tTien').value);$('tMsg').textContent=m?'Sẽ ghi '+vnd(m):''};
+$('fTrip').onsubmit=e=>{e.preventDefault();const tien=money($('tTien').value);if(!tien){$('tMsg').textContent='Nhập số tiền cước, ví dụ 45 là 45.000đ.';return}
+  const o={k:'trip',app:$('tApp').checked,tien,km:num($('tKm').value),spot:$('tDon').value};
+  if(edit){const p=log.get(edit);put('log',edit,{...o,t:p.t,d:p.d})}else{const id=add(o);note('Đã ghi '+vnd(tien),()=>del('log',id))}cancelEdit()};
+$('fCost').onsubmit=e=>{e.preventDefault();const tien=money($('xTien').value);if(!tien)return;add({k:'cost',loai:$('xLoai').value,tien});e.target.reset();note('Đã ghi chi phí')};
+$('fHen').onsubmit=e=>{e.preventDefault();put('book',Date.now().toString(36),{ten:$('hTen').value.trim(),sdt:$('hSdt').value.trim(),gio:$('hGio').value,noi:$('hNoi').value.trim(),gia:money($('hGia').value),xong:false});e.target.reset();note('Đã lưu lịch hẹn')};
+$('v-so').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+  if(D.e){const l=log.get(D.e);edit=D.e;$(l.app?'tApp':'tRieng').checked=true;$('tTien').value=l.tien/1000;$('tKm').value=l.km?String(l.km).replace('.',','):'';$('tDon').value=l.spot||'';$('fT').textContent='Sửa cuốc lúc '+hm(new Date(l.t));$('tSave').textContent='Lưu sửa';$('tHuy').hidden=false;$('fT').scrollIntoView()}
+  if(D.x){if(edit===D.x)cancelEdit();const o=del('log',D.x);note('Đã xóa',()=>put('log',D.x,o))}
+  if(D.bx){const o=del('book',D.bx);note('Đã xóa lịch hẹn',()=>put('book',D.bx,o))}
+  if(D.bd){const o=book.get(D.bd);put('book',D.bd,{...o,xong:true});if(o.gia)add({k:'trip',app:false,tien:o.gia,km:0,spot:''});note(o.gia?'Đã ghi '+vnd(o.gia)+' vào sổ':'Xong, nhớ ghi tiền cuốc')}});
+$('evs').onclick=e=>{const i=e.target.closest('[data-an]')?.dataset.an;if(i){const f=()=>{ls('an',[...an]);draw()};an.add(i);f();note('Đã ẩn sự kiện',()=>{an.delete(i);f()})}};
+$('fSet').onchange=tog;
+$('fSet').onsubmit=e=>{e.preventDefault();const T=(i,d)=>$(i).value||d;cfg={loai:$('sHang').checked?'hang':'minh',khoan:money($('sKhoan').value),chia:Math.min(100,num($('sChia').value)||80),ct:$('sCt').checked,mt:money($('sMt').value)||800000,dien:+$('sDien').value.replace(/\D/g,'')||0,ca:[[T('s1a','05:30'),T('s1b','09:00')],[T('s2a','16:30'),T('s2b','21:30')]],gia:[0,1,2,3].map(i=>+$('g'+i).value.replace(/\D/g,'')||DEF.gia[i]),luu:true};
+  $('sMsg').textContent=keep()?'Đã lưu.':''};
+
+setInterval(clock,1000);setInterval(()=>{if(view==='di-dau'&&!document.hidden){const x=$('hrs').scrollLeft;drawGo();$('hrs').scrollLeft=x}},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){draw();gps();loadEv()}});
+drawSet();route();
+
+/* mở sổ trong máy */
+const isS=x=>typeof x==='string',ok=x=>x&&typeof x==='object'&&!Array.isArray(x);
+function unpack(d){log.clear();book.clear();
+  for(const l of Array.isArray(d.log)?d.log:[])if(ok(l)&&isS(l.id)&&isS(l.d)&&['trip','cost','wait','skip'].includes(l.k)&&+l.t)log.set(l.id,{...l,t:+l.t,tien:+l.tien||0,km:+l.km||0,min:+l.min||0});
+  for(const b of Array.isArray(d.book)?d.book:[])if(ok(b)&&isS(b.id)&&isS(b.gio))book.set(b.id,{...b,ten:String(b.ten||''),noi:String(b.noi||''),sdt:String(b.sdt||''),gia:+b.gia||0});
+  if(ok(d.cfg)&&Array.isArray(d.cfg.ca)&&Array.isArray(d.cfg.gia))cfg={...DEF,...d.cfg};drawSet()}
+{const d=ls('data');if(ok(d))unpack(d)}
+const bkInfo=()=>{const t=ls('bk');$('bMsg').textContent=t?'Sao lưu lần cuối '+new Date(t).getDate()+'/'+(new Date(t).getMonth()+1)+'.':'Chưa sao lưu lần nào.'};bkInfo();
+$('bOut').onclick=async()=>{const n='so-chay-xe-'+ymd(new Date)+'.json',f=new File([JSON.stringify(pack())],n,{type:'application/json'});
+  try{if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}ls('bk',Date.now());bkInfo()}catch(e){if(e.name!=='AbortError')$('bMsg').textContent='Chưa sao lưu được, thử lại.'}};
+$('bIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;try{d=JSON.parse(await f.text())}catch{}
+  if(!ok(d)||d.app!=='chay-xe'){$('bMsg').textContent='File này không phải bản sao lưu của app.';return}
+  const old=pack();unpack(d);keep();draw();$('bMsg').textContent=`Đã mở bản sao lưu, ${log.size} dòng sổ.`;note('Đã thay sổ bằng bản sao lưu',()=>{unpack(old);keep();draw()})};
+/* lịch lễ hội: file events.json nằm cạnh app */
+async function loadEv(say){try{const q=await fetch('events.json',{cache:'no-cache'}),d=await q.json();evs.clear();for(const e of Array.isArray(d.events)?d.events:[])if(ok(e)&&isS(e.id)&&okEv(e))evs.set(e.id,e);
+    evMeta=/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(d.at||'')?{at:d.at}:null;if(Array.isArray(d.flights)&&d.flights.length&&d.flights.every(x=>/^\d\d:\d\d$/.test(x)))FL=d.flights;if(say)$('evMsg').textContent=navigator.onLine?'Đã tải bản mới nhất.':'Đang mất mạng, đây là lịch lưu trong máy.'}
+  catch{if(say)$('evMsg').textContent='Chưa tải được lịch, kiểm tra mạng giúp.'}ready=true;draw()}
+$('evGo').onclick=()=>loadEv(1);
+$('cai').hidden=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+navigator.storage?.persist?.().catch(()=>{});
+navigator.serviceWorker?.register('sw.js').catch(()=>{});
+draw();loadEv();gps();
+}
+</script>
+</body>
+</html>
