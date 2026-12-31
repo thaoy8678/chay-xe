@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T14:42",
+ "at": "2026-12-31T15:07",
  "flights": [
   "08:50",
   "09:00",
@@ -71,7 +71,7 @@
    "spot": "ub",
    "start": "2027-01-01T19:00",
    "status": "ok",
-   "tip": "Trước 18h30 chở khách tới. Khi còn cấm thì đón ở đường 30/4 hoặc phía Ngô Hữu Hạnh.",
+   "tip": "Văn nghệ từ 19h, 3D Mapping khoảng 20h. Trước 18h30 chở khách tới. Khi còn cấm thì đón ở đường 30/4 hoặc phía Ngô Hữu Hạnh.",
    "title": "Trình diễn 3D Mapping, đêm 1",
    "url": "https://voh.com.vn/giao-thong/can-tho-cam-xe-3-tuyen-duong-trung-tam-tu-18h30-ngay-112027-688850.html",
    "id": "2027-01-01-3d-mapping-ubnd",
@@ -88,7 +88,7 @@
    "spot": "ub",
    "start": "2027-01-02T19:00",
    "status": "ok",
-   "tip": "Trước 18h30 chở khách tới. Khi còn cấm thì đón ở đường 30/4 hoặc phía Ngô Hữu Hạnh.",
+   "tip": "Văn nghệ từ 19h, 3D Mapping khoảng 20h. Trước 18h30 chở khách tới. Khi còn cấm thì đón ở đường 30/4 hoặc phía Ngô Hữu Hạnh.",
    "title": "Trình diễn 3D Mapping, đêm 2",
    "url": "https://voh.com.vn/giao-thong/can-tho-cam-xe-3-tuyen-duong-trung-tam-tu-18h30-ngay-112027-688850.html",
    "id": "2027-01-02-3d-mapping-ubnd",
